@@ -57,7 +57,7 @@ async function detectOnDevice(text) {
   if ((avail === "available" || avail === "readily") && detector) {
     try {
       $("#extStatus").textContent = "Step 1/4: Running Chrome Gemini Nano (on-device)...";
-      const deadline = Date.now() + 24000;
+      const deadline = Date.now() + 12000;
       await raceTimeout(detector.initializeDeviceModel(), Math.max(1000, deadline - Date.now()));
       const res = await raceTimeout(
         detector.generateContent(NANO_DETECT_PROMPT(text.slice(0, 900), policy.categories)),
@@ -84,7 +84,9 @@ async function runExtensionFlow({ approveRulesOnly = false } = {}) {
   $("#extStatus").textContent = "Step 1/4: Scanning locally...";
 
   try {
-    const { spans, source: detSource } = await detectOnDevice(text);
+    const { spans, source: detSource } = approveRulesOnly
+      ? { spans: detectWithRules(text, policy.categories), source: "rules_only" }
+      : await detectOnDevice(text);
     const plan = buildPlan(spans);
     const masked = mask(text, plan);
     const outbound = `${TASKS[task]}\n\n${masked}`;

@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     let lastErr = null;
     for (let i = 0; i < modelsToTry.length; i++) {
       const m = modelsToTry[i];
-      const budgetMs = m === "gemini-3.5-flash-lite" ? 8000 : 14000;
+      const budgetMs = m === "gemini-3.5-flash-lite" ? 4500 : 5000;
       try {
         const resp = await generateWithBudget(
           ai,

@@ -907,7 +907,7 @@ async function detect(text) {
   let nano = [];
   state.detectorSource = "rules_only";
   if (await ensureDevice()) {
-    const nanoDeadline = Date.now() + 24000;
+    const nanoDeadline = Date.now() + 12000;
     const raceNano = (p) => {
       const rem = nanoDeadline - Date.now();
       if (rem <= 50) return Promise.reject(new Error("nano_timeout"));
@@ -915,7 +915,7 @@ async function detect(text) {
     };
     try {
       setStep(1, "busy", "Scanning on device with Chrome Gemini Nano...");
-      // Gemini Nano has a small context window: read the text in paragraph-sized chunks within a 24s budget.
+      // Gemini Nano has a small context window: read the text in paragraph-sized chunks within a 12s budget.
       for (const chunk of chunks(text, 900)) {
         const res = await raceNano(detector.generateContent(NANO_DETECT_PROMPT(chunk, policy.categories)));
         const parsed = JSON.parse(res.response.text());
@@ -982,7 +982,13 @@ async function run({ approveRulesOnly = false } = {}) {
     // 1. Find secrets on the device.
     setStep(1, "busy", "Scanning text on this device...");
     const t0 = performance.now();
-    const spans = await detect(text);
+    let spans;
+    if (approveRulesOnly) {
+      state.detectorSource = "rules_only";
+      spans = detectWithRules(text, policy.categories);
+    } else {
+      spans = await detect(text);
+    }
     state.plan = buildPlan(spans);
     state.masked = mask(text, state.plan);
     findMs = Math.max(0.2, performance.now() - t0);
