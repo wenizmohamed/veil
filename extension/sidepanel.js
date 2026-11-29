@@ -57,7 +57,7 @@ async function detectOnDevice(text) {
   if ((avail === "available" || avail === "readily") && detector) {
     try {
       $("#extStatus").textContent = "Step 1/4: Running Chrome Gemini Nano (on-device)...";
-      const deadline = Date.now() + 8000;
+      const deadline = Date.now() + 24000;
       await raceTimeout(detector.initializeDeviceModel(), Math.max(1000, deadline - Date.now()));
       const res = await raceTimeout(
         detector.generateContent(NANO_DETECT_PROMPT(text.slice(0, 900), policy.categories)),

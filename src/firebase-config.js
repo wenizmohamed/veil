@@ -8,5 +8,6 @@ export const firebaseConfig = {
   storageBucket: "path-to-glory-478801.firebasestorage.app",
   messagingSenderId: "789086501722",
   appId: "1:789086501722:web:a04762591c31dfc4681163",
+  enableAppCheck: true,
 };
 export const recaptchaSiteKey = "6LcnbScuAAAAALGuaE_tdVRmJXzLoWKESz19srR2";

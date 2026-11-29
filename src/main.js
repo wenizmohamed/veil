@@ -907,7 +907,7 @@ async function detect(text) {
   let nano = [];
   state.detectorSource = "rules_only";
   if (await ensureDevice()) {
-    const nanoDeadline = Date.now() + 8000;
+    const nanoDeadline = Date.now() + 24000;
     const raceNano = (p) => {
       const rem = nanoDeadline - Date.now();
       if (rem <= 50) return Promise.reject(new Error("nano_timeout"));
@@ -915,7 +915,7 @@ async function detect(text) {
     };
     try {
       setStep(1, "busy", "Scanning on device with Chrome Gemini Nano...");
-      // Gemini Nano has a small context window: read the text in paragraph-sized chunks within an 8s budget.
+      // Gemini Nano has a small context window: read the text in paragraph-sized chunks within a 24s budget.
       for (const chunk of chunks(text, 900)) {
         const res = await raceNano(detector.generateContent(NANO_DETECT_PROMPT(chunk, policy.categories)));
         const parsed = JSON.parse(res.response.text());
@@ -1005,7 +1005,9 @@ async function run({ approveRulesOnly = false } = {}) {
     $("#metricLatencyNum").textContent = String(Math.max(1, Math.round(deviceMs)));
     $("#detectorBadge").innerHTML = badge(state.detectorSource);
     setStep(1, "done", state.detectorSource === "rules_only"
-      ? `${state.plan.length} values masked on device with built-in rules (Gemini Nano not downloaded).`
+      ? (deviceReady
+          ? `${state.plan.length} values masked on device with built-in rules (Gemini Nano cold-start timed out).`
+          : `${state.plan.length} values masked on device with built-in rules (Gemini Nano not downloaded).`)
       : `${state.plan.length} values masked on device with Gemini Nano + rules.`);
 
     if (state.detectorSource === "rules_only" && !local && !approveRulesOnly) {
@@ -1018,7 +1020,7 @@ async function run({ approveRulesOnly = false } = {}) {
       $("#telemetryModeBadge").textContent = "Rules Gate";
       renderWaveform({ maskedCount: state.plan.length, localOnly: true, verified: false });
       showDegradeCallout(
-        "Gemini Nano is not downloaded yet in this browser",
+        deviceReady ? "Chrome Gemini Nano cold-start timed out" : "Gemini Nano is not downloaded yet in this browser",
         `Built-in deterministic rules and name/company cues masked ${state.plan.length} values locally, and nothing has been sent anywhere. Review the masked list on the right, then approve sending placeholders to ${policy.cloudModel} or keep everything local.`
       );
       return;

@@ -143,7 +143,7 @@ function markSparkThrottledSession() {
   } catch {}
 }
 
-async function runFirebaseCloudWithTimeout(policy, modelName, prompt, ms = 9000) {
+async function runFirebaseCloudWithTimeout(policy, modelName, prompt, ms = 20000) {
   const model = reasonerModel(policy, false, modelName);
   return Promise.race([
     model.generateContent(prompt),
@@ -203,7 +203,7 @@ export async function generateWithCloudResilience(policy, local, prompt, { onRet
   }
 
   try {
-    const res = await runFirebaseCloudWithTimeout(policy, primary, prompt, 9000);
+    const res = await runFirebaseCloudWithTimeout(policy, primary, prompt, 20000);
     return { res, modelUsed: primary, failedOver: false, viaSdk: null };
   } catch (firstErr) {
     if (!isTransientCloudError(firstErr)) throw firstErr;
@@ -219,7 +219,7 @@ export async function generateWithCloudResilience(policy, local, prompt, { onRet
     onRetry?.(primary, "retry");
     await new Promise((r) => setTimeout(r, 400));
     try {
-      const res = await runFirebaseCloudWithTimeout(policy, primary, prompt, 9000);
+      const res = await runFirebaseCloudWithTimeout(policy, primary, prompt, 20000);
       return { res, modelUsed: primary, failedOver: false, viaSdk: null };
     } catch (secondErr) {
       if (!isTransientCloudError(secondErr) || primary === CLOUD_FALLBACK_MODEL) {
