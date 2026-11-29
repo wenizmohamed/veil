@@ -1317,6 +1317,32 @@ async function boot() {
   $("#rulesOpSelect").addEventListener("change", evaluateCustomRuleUI);
   $("#rulesPathInput").addEventListener("input", evaluateCustomRuleUI);
 
+  // Day / Night Sanctuary Theme Switch (persisted in localStorage)
+  const applyTheme = (mode, { persist = true } = {}) => {
+    const next = mode === "day" ? "day" : "night";
+    document.documentElement.dataset.theme = next;
+    const btn = $("#themeToggle");
+    const lbl = $("#themeToggleLabel");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(next === "day"));
+      btn.title = next === "day" ? "Switch to Nightshift Twilight theme" : "Switch to Daylight Sanctuary theme";
+    }
+    if (lbl) lbl.textContent = next === "day" ? "Night" : "Day";
+    if (persist) {
+      try { localStorage.setItem("veil_theme", next); } catch {}
+    }
+  };
+  let initialTheme = document.documentElement.dataset.theme || "night";
+  try {
+    const savedTheme = localStorage.getItem("veil_theme");
+    if (savedTheme === "day" || savedTheme === "night") initialTheme = savedTheme;
+  } catch {}
+  applyTheme(initialTheme, { persist: false });
+  $("#themeToggle")?.addEventListener("click", () => {
+    const cur = document.documentElement.dataset.theme === "day" ? "day" : "night";
+    applyTheme(cur === "day" ? "night" : "day");
+  });
+
   // Segmented tabs + jump buttons
   $$(".seg-tab").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
